@@ -1,15 +1,44 @@
 import type { ProjectCardProps } from "../components/project-card";
 
-export const projects: ProjectCardProps[] = [
+const projects: ProjectCardProps[] = [
     {
         description:
-            "The current website is built with Next.js, Tailwind, and Three.js-powered flourishes to share the story, highlight builds, and give you a single public point for Valhalla work.",
-        links: [
-            {
-                href: "https://valhalladev.org",
-                label: "Visit site",
-            },
-        ],
+            "Show friends what’s playing on Plex, Jellyfin or Trakt with artwork and live progress on Discord.",
+        featured: "signal",
+        link: { href: "https://reelsignal.valhalladev.org/", label: "Download" },
+        repo: { href: "https://github.com/Valhalla-Development/ReelSignal" },
+        subtitle: "Desktop app",
+        tech: ["Rust", "Tauri", "Discord RPC"],
+        title: "ReelSignal",
+    },
+    {
+        description:
+            "Browse Marvel films and shows in story or release order on a 3D timeline. Mark what you’ve watched.",
+        featured: "orbit",
+        link: { href: "https://mcu.valhalladev.org/", label: "Explore timeline" },
+        repo: { href: "https://github.com/Valhalla-Development/MCUChronoverse" },
+        subtitle: "Watch guide",
+        tech: ["Next.js", "Three.js", "Supabase"],
+        title: "MCU Chronoverse",
+    },
+    {
+        description:
+            "Moderate a Discord server, reward members as they level up and run a server economy.",
+        featured: "shield",
+        repo: {
+            href: "https://github.com/Valhalla-Development/Ragnarok",
+        },
+        subtitle: "Discord bot",
+        tech: ["TypeScript", "discord.js", "discordx"],
+        title: "Ragnarok",
+    },
+    {
+        description:
+            "The home of Valhalla Development. Browse our projects, meet the team and request a key for the Valhalla API.",
+        link: {
+            href: "/",
+            label: "Visit site",
+        },
         repo: {
             href: "https://github.com/Valhalla-Development/ValhallaPortal",
         },
@@ -18,18 +47,7 @@ export const projects: ProjectCardProps[] = [
         title: "Valhalla Portal",
     },
     {
-        description:
-            "Feature-rich Discord bot with economy, leveling, AI chat (OpenRouter) and server moderation tools.",
-        repo: {
-            href: "https://github.com/Valhalla-Development/Ragnarok",
-        },
-        subtitle: "A multi-purpose Discord bot",
-        tech: ["TypeScript", "discord.js", "discordx", "OpenRouter"],
-        title: "Ragnarok",
-    },
-    {
-        description:
-            "TypeScript library to fetch and work with movie and TV metadata. Use it in Node or the browser; ship it with your app.",
+        description: "Search TMDB and fetch movie and TV details from IMDb in a Node.js app.",
         npm: {
             href: "https://www.npmjs.com/package/@valhalladev/movier",
         },
@@ -87,7 +105,7 @@ export const projects: ProjectCardProps[] = [
             href: "https://github.com/Valhalla-Development/RedditToDiscordNotifications",
         },
         subtitle: "Automation script",
-        tech: ["TypeScript", "Reddit API", "Discord Webhooks"],
+        tech: ["TypeScript", "RSS", "Discord Webhooks"],
         title: "RedditToDiscordNotifications",
     },
     {
@@ -145,3 +163,11 @@ export const projects: ProjectCardProps[] = [
         title: "CineSquad",
     },
 ];
+
+export const activeProjects = projects.filter(
+    (project) => project.statusTag?.variant !== "archived"
+);
+export const archivedProjects = projects.filter(
+    (project) => project.statusTag?.variant === "archived"
+);
+export const featuredProjects = activeProjects.filter((project) => project.featured);

@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 const siteDescription =
-    "Automation, infrastructure, and Discord-native tools from Valhalla Development.";
+    "Open-source media apps, Discord bots and developer tools from Valhalla Development.";
 
 export const metadata: Metadata = {
     description: siteDescription,
