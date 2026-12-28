@@ -13,11 +13,17 @@ export default function DiscordWidget() {
         setMounted(true);
     }, []);
 
-    const theme = mounted && resolvedTheme === "light" ? "light" : "dark";
+    if (!mounted) {
+        return <div aria-hidden className="h-125" />;
+    }
+
+    const theme = resolvedTheme === "light" ? "light" : "dark";
 
     return (
         <iframe
             className="h-125 w-full rounded-2xl bg-transparent"
+            loading="lazy"
+            referrerPolicy="no-referrer"
             sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
             src={`https://discord.com/widget?id=${GUILD_ID}&theme=${theme}`}
             title="Valhalla Development Discord"

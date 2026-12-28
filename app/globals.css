@@ -39,6 +39,11 @@ body {
   background-color: var(--color-background);
 }
 
+/* Addresses can be wider than a whole contact card on a narrow phone. */
+a[href^="mailto:"] {
+  overflow-wrap: anywhere;
+}
+
 /* Keep the static fallback responsive when the browser is using software rendering. */
 html[data-rendering-mode="software"] [class*="backdrop-blur"] {
   -webkit-backdrop-filter: none;
