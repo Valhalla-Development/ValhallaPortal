@@ -13,7 +13,7 @@ const archivedProjects = projects.filter((project) => project.statusTag?.variant
 
 export default function Portfolio() {
     return (
-        <div className="relative min-h-screen bg-background text-foreground">
+        <div className="relative min-h-screen text-foreground">
             <div className="mx-auto flex max-w-6xl flex-col gap-16 px-6 pt-20 lg:pt-24">
                 <section>
                     <p className="text-foreground/70 text-sm uppercase tracking-[0.35em]">

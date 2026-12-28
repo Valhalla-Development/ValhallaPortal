@@ -1,13 +1,18 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #171717;
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 :root {
-  --color-background: #ffffff;
-  --color-foreground: #171717;
   --color-social-bg: #ffffff;
   --color-social-fg: #0a0a0a;
   --color-social-border: rgba(24, 24, 27, 0.15);
@@ -36,22 +41,13 @@ body {
 
 /* Keep the static fallback responsive when the browser is using software rendering. */
 html[data-rendering-mode="software"] [class*="backdrop-blur"] {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 html[data-rendering-mode="software"]
   [class*="blur-"]:not([class*="backdrop-blur"]) {
-  display: none !important;
-}
-
-html[data-rendering-mode="software"] *,
-html[data-rendering-mode="software"] *::before,
-html[data-rendering-mode="software"] *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  scroll-behavior: auto !important;
-  transition-duration: 0.01ms !important;
+  display: none;
 }
 
 .social-button {
@@ -63,17 +59,9 @@ html[data-rendering-mode="software"] *::after {
     color 260ms ease-out,
     border-color 260ms ease-out,
     transform 260ms ease-out;
-  will-change: background-color, color, border-color, transform;
 }
 
-.social-button:hover {
-  color: var(--color-social-hover-fg);
-  background-color: var(--color-social-hover-bg);
-  border-color: var(--color-social-hover-border);
-  transform: scale(1.08);
-}
-
-/* Ensure the social button reacts the same anywhere inside the clickable area */
+/* Ensure the social button reacts anywhere inside its link. */
 .group:hover .social-button {
   color: var(--color-social-hover-fg);
   background-color: var(--color-social-hover-bg);
@@ -124,19 +112,19 @@ html[data-rendering-mode="software"] *::after {
 }
 
 .st-sunMoonThemeToggleBtn svg .sunRay2 {
-  animation-delay: 0.05s !important;
+  animation-delay: 0.05s;
 }
 .st-sunMoonThemeToggleBtn svg .sunRay3 {
-  animation-delay: 0.1s !important;
+  animation-delay: 0.1s;
 }
 .st-sunMoonThemeToggleBtn svg .sunRay4 {
-  animation-delay: 0.17s !important;
+  animation-delay: 0.17s;
 }
 .st-sunMoonThemeToggleBtn svg .sunRay5 {
-  animation-delay: 0.25s !important;
+  animation-delay: 0.25s;
 }
-.st-sunMoonThemeToggleBtn svg .sunRay5 {
-  animation-delay: 0.29s !important;
+.st-sunMoonThemeToggleBtn svg .sunRay6 {
+  animation-delay: 0.29s;
 }
 
 .st-sunMoonThemeToggleBtn .themeToggleInput:checked + svg {
@@ -149,7 +137,9 @@ html[data-rendering-mode="software"] *::after {
   transform: scale(0.55);
 }
 .st-sunMoonThemeToggleBtn .themeToggleInput:checked + svg .sunRay {
-  animation: showRay1832 0.4s ease 0s 1 forwards;
+  animation-name: showRay1832;
+  animation-duration: 0.4s;
+  animation-fill-mode: forwards;
 }
 
 @keyframes showRay1832 {
@@ -158,6 +148,35 @@ html[data-rendering-mode="software"] *::after {
   }
   100% {
     transform: scale(1);
+  }
+}
+
+.themeToggleInput:focus-visible + svg {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+/* Keep the initial document usable even if the client bundle never starts. */
+.launch-overlay {
+  animation: dismiss-launch 300ms ease-out 400ms forwards;
+}
+
+@keyframes dismiss-launch {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+html[data-rendering-mode="software"] .launch-overlay,
+body:focus-within .launch-overlay {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .launch-overlay {
+    display: none;
   }
 }
 
@@ -505,4 +524,12 @@ html[data-rendering-mode="software"] *::after {
   to {
     transform: rotate(-1turn);
   }
+}
+
+html[data-rendering-mode="software"] *,
+html[data-rendering-mode="software"] *::before,
+html[data-rendering-mode="software"] *::after {
+  transition-duration: 0s;
+  animation-duration: 0.01ms;
+  animation-iteration-count: 1;
 }

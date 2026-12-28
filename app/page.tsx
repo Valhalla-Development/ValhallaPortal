@@ -17,7 +17,7 @@ export default function Home() {
     ];
 
     return (
-        <div className="min-h-screen bg-background text-foreground">
+        <div className="min-h-screen text-foreground">
             <div className="mx-auto flex max-w-6xl flex-col gap-14 px-6 pt-20 lg:gap-20 lg:pt-24">
                 <section className="grid gap-12 lg:grid-cols-[1.4fr,1fr]">
                     <div>

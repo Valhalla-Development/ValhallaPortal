@@ -3,13 +3,6 @@
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
-interface VantaFogBackgroundProps {
-    className?: string;
-    onReadyChange?: (ready: boolean) => void;
-}
-
-type ThreeModule = typeof import("three");
-
 type BlendMode = "screen" | "multiply" | "normal";
 
 interface VantaEffect {
@@ -22,13 +15,11 @@ function supportsAcceleratedWebGl() {
     const canvas = document.createElement("canvas");
     const contextAttributes: WebGLContextAttributes = {
         failIfMajorPerformanceCaveat: true,
-        powerPreference: "high-performance",
     };
 
     try {
-        const context =
-            canvas.getContext("webgl2", contextAttributes) ??
-            canvas.getContext("webgl", contextAttributes);
+        // The installed Three.js renderer requires WebGL 2.
+        const context = canvas.getContext("webgl2", contextAttributes);
 
         if (!context) {
             return false;
@@ -104,52 +95,40 @@ const PRESETS: Record<"dark" | "light", VantaPreset> = {
     },
 };
 
-export default function VantaFogBackground({ className, onReadyChange }: VantaFogBackgroundProps) {
+export default function VantaFogBackground() {
     const containerRef = useRef<HTMLDivElement | null>(null);
-    const threeRef = useRef<ThreeModule | null>(null);
-    const [isReady, setIsReady] = useState(false);
     const { resolvedTheme } = useTheme();
-    const [mounted, setMounted] = useState(false);
+    const [accelerated, setAccelerated] = useState<boolean | null>(null);
 
     useEffect(() => {
-        setMounted(true);
+        const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const update = () => setAccelerated(!motion.matches && supportsAcceleratedWebGl());
+        update();
+        motion.addEventListener("change", update);
+        return () => motion.removeEventListener("change", update);
     }, []);
 
     const themeKey: "dark" | "light" = resolvedTheme === "light" ? "light" : "dark";
     const preset = PRESETS[themeKey];
 
     useEffect(() => {
-        onReadyChange?.(mounted && isReady);
-    }, [isReady, mounted, onReadyChange]);
-
-    useEffect(() => {
-        if (!(mounted && containerRef.current)) {
+        if (accelerated === null) {
+            return;
+        }
+        document.documentElement.dataset.renderingMode = accelerated ? "accelerated" : "software";
+        if (!accelerated) {
             return;
         }
 
         let cancelled = false;
-        let timeout: number | undefined;
         let effect: VantaEffect | undefined;
 
         const init = async () => {
-            setIsReady(false);
-
-            if (!supportsAcceleratedWebGl()) {
-                document.documentElement.dataset.renderingMode = "software";
-                setIsReady(true);
-                return;
-            }
-
-            document.documentElement.dataset.renderingMode = "accelerated";
-
             try {
-                let THREE = threeRef.current;
-                const fogModulePromise = import("vanta/dist/vanta.fog.min");
-                if (!THREE) {
-                    THREE = await import("three");
-                    threeRef.current = THREE;
-                }
-                const { default: FOG } = await fogModulePromise;
+                const [THREE, { default: FOG }] = await Promise.all([
+                    import("three"),
+                    import("vanta/dist/vanta.fog.min"),
+                ]);
 
                 if (cancelled || !containerRef.current) {
                     return;
@@ -163,16 +142,12 @@ export default function VantaFogBackground({ className, onReadyChange }: VantaFo
                     touchControls: true,
                     ...preset.vanta,
                 });
-
-                timeout = window.setTimeout(() => {
-                    if (!cancelled) {
-                        setIsReady(true);
-                    }
-                }, 180);
+                if (!containerRef.current.querySelector("canvas")) {
+                    setAccelerated(false);
+                }
             } catch {
                 if (!cancelled) {
-                    document.documentElement.dataset.renderingMode = "software";
-                    setIsReady(true);
+                    setAccelerated(false);
                 }
             }
         };
@@ -181,33 +156,21 @@ export default function VantaFogBackground({ className, onReadyChange }: VantaFo
 
         return () => {
             cancelled = true;
-            if (typeof timeout === "number") {
-                window.clearTimeout(timeout);
-            }
             effect?.destroy();
         };
-    }, [mounted, themeKey]);
+    }, [accelerated, preset]);
 
-    if (!mounted) {
-        return (
-            <div
-                aria-hidden
-                className={`pointer-events-none fixed inset-0 -z-10 ${className ? className : ""}`}
-                style={{ backgroundColor: "var(--color-background)" }}
-            />
-        );
+    if (accelerated === null) {
+        return null;
     }
 
     return (
-        <div
-            aria-hidden
-            className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden ${className ? className : ""}`}
-        >
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
             <div className="absolute inset-0" style={{ backgroundColor: preset.backgroundColor }} />
             <div
                 className="absolute inset-0 transition-opacity duration-1200 ease-out"
                 ref={containerRef}
-                style={{ opacity: isReady ? preset.canvasOpacity : 0 }}
+                style={{ opacity: preset.canvasOpacity }}
             />
             <div
                 className="absolute inset-0"

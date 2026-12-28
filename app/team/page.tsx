@@ -64,7 +64,7 @@ const peopleJsonLd = {
 
 export default function Team() {
     return (
-        <div className="relative min-h-screen bg-background text-foreground">
+        <div className="relative min-h-screen text-foreground">
             <Script id="team-jsonld" type="application/ld+json">
                 {JSON.stringify(peopleJsonLd)}
             </Script>

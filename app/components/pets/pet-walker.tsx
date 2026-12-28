@@ -34,6 +34,9 @@ export default function PetWalker() {
     const [pet, setPet] = useState<Pet | null>(null);
 
     useEffect(() => {
+        if (document.documentElement.dataset.renderingMode === "software") {
+            return;
+        }
         setPet(PETS[Math.floor(Math.random() * PETS.length)] ?? PETS[0]);
     }, []);
 

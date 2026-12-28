@@ -117,7 +117,6 @@ This project is licensed under the GPL-3.0-or-later License - see the LICENCE fi
 - [Bun](https://bun.sh/) for the runtime
 - [Tailwind CSS](https://tailwindcss.com/) for the layout
 - [Three.js](https://threejs.org/) and [Vanta](https://www.vantajs.com/) for the background
-- [Motion](https://motion.dev/) for the nav
 
 ## 📬 Support & Community
 
