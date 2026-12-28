@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { issueKey, readKey } from "../../../lib/api-keys";
+import { getOrCreateKey } from "../../../lib/api-keys";
 import { log } from "../../../lib/console";
 import { exchangeCode, fetchDiscordUser } from "../../../lib/discord-oauth";
 import { attachSession, clearOauthCookie, readOauthState } from "../../../lib/session";
@@ -21,10 +21,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     try {
         const token = await exchangeCode(code);
         const user = await fetchDiscordUser(token);
-        const existing = await readKey(user.id);
-        if (!existing?.key) {
-            await issueKey(user.id);
-        }
+        await getOrCreateKey(user.id);
         const response = NextResponse.redirect(new URL("/key", origin));
         clearOauthCookie(response);
         attachSession(response, {

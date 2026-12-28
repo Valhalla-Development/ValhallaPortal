@@ -66,33 +66,47 @@ export interface IssuedKey {
     key: string;
 }
 
-/** Issue a new key, or rotate the one already tied to this Discord user. */
-export async function issueKey(discordId: string): Promise<IssuedKey> {
-    await connectMongo();
+function newKeyDocument(discordId: string): ApiKeyDoc {
     const raw = mintKey();
-    const doc = {
+    return {
         discordId,
         hint: raw.slice(-4),
         key: hashApiKey(raw),
         wrapped: wrapKey(raw),
     };
-    await ApiKey.findOneAndUpdate({ discordId }, doc, {
+}
+
+function storedKey(doc: ApiKeyDoc): IssuedKey {
+    return { hint: doc.hint, key: unwrapKey(doc.wrapped) ?? "" };
+}
+
+/** Only an explicit rotation may replace an existing key. */
+export async function issueKey(discordId: string): Promise<IssuedKey> {
+    await connectMongo();
+    const doc = await ApiKey.findOneAndUpdate({ discordId }, newKeyDocument(discordId), {
         returnDocument: "after",
         upsert: true,
     });
-    return { hint: doc.hint, key: raw };
+    return storedKey(doc);
 }
 
 /** Load the stored key for this Discord user, if we can still unwrap it. */
 export async function readKey(discordId: string): Promise<IssuedKey | null> {
     await connectMongo();
     const doc = await ApiKey.findOne({ discordId });
-    if (!doc) {
-        return null;
+    return doc ? storedKey(doc) : null;
+}
+
+/** Concurrent first visits must all receive the same key, even if another request wins. */
+export async function getOrCreateKey(discordId: string): Promise<IssuedKey> {
+    const existing = await readKey(discordId);
+    if (existing) {
+        return existing;
     }
-    const raw = unwrapKey(doc.wrapped);
-    if (!raw) {
-        return { hint: doc.hint, key: "" };
-    }
-    return { hint: doc.hint, key: raw };
+    const doc = await ApiKey.findOneAndUpdate(
+        { discordId },
+        { $setOnInsert: newKeyDocument(discordId) },
+        { returnDocument: "after", upsert: true }
+    );
+    return storedKey(doc);
 }

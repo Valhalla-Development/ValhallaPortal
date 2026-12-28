@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import DiscordMark from "../components/discord-mark";
 
 interface KeyClientProps {
@@ -31,17 +31,25 @@ export default function KeyClient({ username, keyValue, hint, avatar, discordId 
     const [copied, setCopied] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const confirmation = useRef<HTMLDialogElement>(null);
+    const confirmRefresh = useCallback(() => confirmation.current?.showModal(), []);
 
     const copyKey = useCallback(async () => {
         if (!key) {
             return;
         }
-        await navigator.clipboard.writeText(key);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1600);
+        setError(null);
+        try {
+            await navigator.clipboard.writeText(key);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1600);
+        } catch {
+            setError("Clipboard access is unavailable. Select the key above and copy it manually.");
+        }
     }, [key]);
 
     const refreshKey = useCallback(async () => {
+        confirmation.current?.close();
         setBusy(true);
         setError(null);
         try {
@@ -111,17 +119,27 @@ export default function KeyClient({ username, keyValue, hint, avatar, discordId 
                         working.
                     </p>
                 )}
-                {error ? <p className="text-[#fa777c] text-sm">{error}</p> : null}
+                {error ? (
+                    <p className="text-[#fa777c] text-sm" role="alert">
+                        {error}
+                    </p>
+                ) : null}
                 <div className="flex flex-wrap items-center gap-3">
                     {key ? (
-                        <button className={blurple} onClick={copyKey} type="button">
+                        <button
+                            aria-live="polite"
+                            className={blurple}
+                            disabled={busy}
+                            onClick={copyKey}
+                            type="button"
+                        >
                             {copied ? "Copied" : "Copy key"}
                         </button>
                     ) : null}
                     <button
                         className={secondary}
                         disabled={busy}
-                        onClick={refreshKey}
+                        onClick={confirmRefresh}
                         type="button"
                     >
                         {busy ? "Refreshing…" : "Refresh key"}
@@ -131,6 +149,27 @@ export default function KeyClient({ username, keyValue, hint, avatar, discordId 
                             Log out
                         </button>
                     </form>
+                    <dialog
+                        aria-labelledby="replace-title"
+                        className="m-auto max-w-sm rounded-2xl bg-[#313338] p-6 text-white backdrop:bg-black/60"
+                        ref={confirmation}
+                    >
+                        <h2 className="font-semibold text-xl" id="replace-title">
+                            Replace your API key?
+                        </h2>
+                        <p className="my-4 text-sm text-white/80">
+                            The current key will stop working immediately. You will need to update
+                            every app that uses it.
+                        </p>
+                        <form className="flex flex-wrap gap-3" method="dialog">
+                            <button className={secondary} type="submit">
+                                Cancel
+                            </button>
+                            <button className={blurple} onClick={refreshKey} type="button">
+                                Replace key
+                            </button>
+                        </form>
+                    </dialog>
                 </div>
             </div>
         </div>

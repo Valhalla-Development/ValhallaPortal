@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import DiscordMark from "../components/discord-mark";
-import { issueKey, readKey } from "../lib/api-keys";
+import { getOrCreateKey } from "../lib/api-keys";
+import { log } from "../lib/console";
 import { authConfigured, readSession } from "../lib/session";
 import KeyClient from "./key-client";
 
@@ -21,11 +22,12 @@ export default async function KeyPage({
 }) {
     const { error } = await searchParams;
     const session = authConfigured() ? await readSession() : null;
-    let issued =
-        session && process.env.MongoUri ? await readKey(session.discordId).catch(() => null) : null;
-    if (session && process.env.MongoUri && !issued) {
-        issued = await issueKey(session.discordId).catch(() => null);
-    }
+    const issued = session
+        ? await getOrCreateKey(session.discordId).catch((cause: unknown) => {
+              log.error("API key load failed", cause);
+              return null;
+          })
+        : null;
 
     return (
         <div className="relative min-h-screen text-foreground">
@@ -71,10 +73,15 @@ export default async function KeyPage({
                         </a>
                     )}
                     {session && !issued ? (
-                        <p className="text-foreground/80 leading-relaxed">
-                            Signed in as {session.username}, but we could not load a key. Try again
-                            in a moment.
-                        </p>
+                        <form action="/api/auth/logout" method="post">
+                            <p className="text-foreground/80 leading-relaxed" role="alert">
+                                Signed in as {session.username}, but we could not load your key. Try
+                                again in a moment.
+                            </p>
+                            <button className="mt-3 cursor-pointer underline" type="submit">
+                                Log out
+                            </button>
+                        </form>
                     ) : null}
                 </header>
 
