@@ -10,18 +10,14 @@ export const metadata: Metadata = {
     title: "API key",
 };
 
-const errors: Record<string, string> = {
-    config: "Key sign-in is not configured on this host.",
-    oauth: "Discord sign-in failed. Try again.",
-};
-
 export default async function KeyPage({
     searchParams,
 }: {
     searchParams: Promise<{ error?: string }>;
 }) {
     const { error } = await searchParams;
-    const session = authConfigured() ? await readSession() : null;
+    const configured = authConfigured();
+    const session = configured ? await readSession() : null;
     const issued = session
         ? await getOrCreateKey(session.discordId).catch((cause: unknown) => {
               log.error("API key load failed", cause);
@@ -60,10 +56,18 @@ export default async function KeyPage({
                         </a>
                         .
                     </p>
-                    {error && errors[error] ? (
-                        <p className="text-rose-400">{errors[error]}</p>
+                    {!configured || error === "config" ? (
+                        <p role="status">
+                            Discord sign-in is unavailable on this host. Please request a key by
+                            email.
+                        </p>
                     ) : null}
-                    {session ? null : (
+                    {configured && error === "oauth" ? (
+                        <p className="text-rose-700 dark:text-rose-300" role="alert">
+                            Discord sign-in failed. Try again.
+                        </p>
+                    ) : null}
+                    {configured && !session ? (
                         <a
                             className="inline-flex cursor-pointer items-center gap-2.5 rounded-lg bg-[#5865F2] px-5 py-2.5 font-semibold text-sm text-white shadow-[0_8px_20px_rgba(88,101,242,0.28)] transition duration-150 hover:-translate-y-0.5 hover:bg-[#4752C4] hover:shadow-[0_12px_28px_rgba(88,101,242,0.4)]"
                             href="/api/auth/discord"
@@ -71,7 +75,7 @@ export default async function KeyPage({
                             <DiscordMark className="h-5 w-5" />
                             Sign in with Discord
                         </a>
-                    )}
+                    ) : null}
                     {session && !issued ? (
                         <form action="/api/auth/logout" method="post">
                             <p className="text-foreground/80 leading-relaxed" role="alert">

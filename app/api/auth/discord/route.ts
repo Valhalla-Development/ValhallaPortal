@@ -2,11 +2,10 @@ import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { discordAuthUrl } from "../../../lib/discord-oauth";
 import { attachOauthState, authConfigured } from "../../../lib/session";
-import { siteOrigin } from "../../../lib/site-origin";
 
 export function GET(): NextResponse {
     if (!authConfigured()) {
-        return NextResponse.redirect(new URL("/key?error=config", siteOrigin()));
+        return new NextResponse(null, { headers: { Location: "/key?error=config" }, status: 303 });
     }
 
     const state = randomBytes(16).toString("base64url");

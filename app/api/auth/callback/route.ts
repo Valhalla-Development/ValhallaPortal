@@ -2,11 +2,24 @@ import { NextResponse } from "next/server";
 import { getOrCreateKey } from "../../../lib/api-keys";
 import { log } from "../../../lib/console";
 import { exchangeCode, fetchDiscordUser } from "../../../lib/discord-oauth";
-import { attachSession, clearOauthCookie, readOauthState } from "../../../lib/session";
+import {
+    attachSession,
+    authConfigured,
+    clearOauthCookie,
+    readOauthState,
+} from "../../../lib/session";
 import { siteOrigin } from "../../../lib/site-origin";
 
 export async function GET(request: Request): Promise<NextResponse> {
     const origin = siteOrigin();
+    if (!(origin && authConfigured())) {
+        const failed = new NextResponse(null, {
+            headers: { Location: "/key?error=config" },
+            status: 303,
+        });
+        clearOauthCookie(failed);
+        return failed;
+    }
     const url = new URL(request.url);
     const code = url.searchParams.get("code");
     const state = url.searchParams.get("state");
