@@ -50,6 +50,7 @@ const milestones = [
     },
 ];
 
+/** Anchor the gradient below the last line so it clears wrapped labels. */
 function SectionLabel({ children }: { children: string }) {
     return (
         <p className="relative text-foreground/70 text-xs uppercase tracking-[0.35em]">

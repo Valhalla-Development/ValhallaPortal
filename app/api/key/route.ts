@@ -3,6 +3,7 @@ import { issueKey, readKey } from "../../lib/api-keys";
 import { log } from "../../lib/console";
 import { readSession } from "../../lib/session";
 
+/** Keep account details and API keys out of browser and shared caches. */
 function keyResponse(body: object, status = 200): NextResponse {
     return NextResponse.json(body, {
         headers: { "Cache-Control": "private, no-store" },
