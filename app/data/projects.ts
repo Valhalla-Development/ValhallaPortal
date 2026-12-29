@@ -60,16 +60,6 @@ const projects: ProjectCardProps[] = [
     },
     {
         description:
-            "Keeps your Discord status and activity keyed to whatever you are watching on Trakt so friends see the same show or movie you do.",
-        repo: {
-            href: "https://github.com/Valhalla-Development/TraktDiscordPresence",
-        },
-        subtitle: "Discord Rich Presence automation",
-        tech: ["TypeScript", "Trakt API", "Discord RPC"],
-        title: "TraktDiscordPresence",
-    },
-    {
-        description:
             "Tracks scene release boards and immediately notifies Discord servers so fans never miss a drop.",
         repo: {
             href: "https://github.com/Valhalla-Development/PreWatch",
@@ -117,6 +107,18 @@ const projects: ProjectCardProps[] = [
         subtitle: "Automation script",
         tech: ["Python"],
         title: "ZiplineAutoUpload",
+    },
+    {
+        description:
+            "Shared your Trakt watch activity on Discord. ReelSignal now supports Trakt, Plex and Jellyfin.",
+        link: { href: "https://reelsignal.valhalladev.org/", label: "Get ReelSignal" },
+        repo: {
+            href: "https://github.com/Valhalla-Development/TraktDiscordPresence",
+        },
+        statusTag: { text: "Archived", variant: "archived" },
+        subtitle: "Discord Rich Presence",
+        tech: ["TypeScript", "Trakt API", "Discord RPC"],
+        title: "TraktDiscordPresence",
     },
     {
         description:
