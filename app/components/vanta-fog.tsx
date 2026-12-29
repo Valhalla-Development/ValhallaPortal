@@ -95,6 +95,7 @@ const PRESETS: Record<"dark" | "light", VantaPreset> = {
     },
 };
 
+/** Keep the static gradients visible while the optional WebGL layer loads or fails. */
 export default function VantaFogBackground() {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const { resolvedTheme } = useTheme();
