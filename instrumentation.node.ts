@@ -1,11 +1,7 @@
-import { readFileSync } from "node:fs";
 import { log } from "./app/lib/console";
+import pkg from "./package.json";
 
 const globalForBoot = globalThis as typeof globalThis & { __portalBooted?: boolean };
-
-const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as {
-    version: string;
-};
 
 function runtimeLabel(): string {
     if (process.versions.bun) {
