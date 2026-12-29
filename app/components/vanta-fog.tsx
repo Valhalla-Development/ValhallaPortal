@@ -134,7 +134,7 @@ export default function VantaFogBackground() {
                     return;
                 }
 
-                effect = FOG({
+                const fog = FOG({
                     el: containerRef.current,
                     gyroControls: false,
                     mouseControls: true,
@@ -142,9 +142,12 @@ export default function VantaFogBackground() {
                     touchControls: true,
                     ...preset.vanta,
                 });
+                // Vanta can remove its own canvas on startup failure. Destroying it again throws.
                 if (!containerRef.current.querySelector("canvas")) {
                     setAccelerated(false);
+                    return;
                 }
+                effect = fog;
             } catch {
                 if (!cancelled) {
                     setAccelerated(false);

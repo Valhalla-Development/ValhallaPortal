@@ -40,6 +40,11 @@
   }
 }
 
+/* Re-evaluate visibility when WebGL fails late or motion preferences change. */
+html:not([data-rendering-mode="accelerated"]) .petWalker {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .petWalker {
     display: none;
