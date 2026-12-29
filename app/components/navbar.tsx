@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -11,7 +10,6 @@ export default function Navbar() {
     const lastScrollYRef = useRef(0);
 
     const SCROLL_THRESHOLD = 50;
-    const HIDDEN_Y_POSITION = -100;
 
     // Hide/show navbar based on manual scroll position and direction
     useEffect(() => {
@@ -55,44 +53,31 @@ export default function Navbar() {
     ];
 
     return (
-        <AnimatePresence mode="wait">
-            <motion.nav
-                animate={{
-                    opacity: visible ? 1 : 0,
-                    y: visible ? 0 : HIDDEN_Y_POSITION,
-                }}
-                className="fixed top-6 left-1/2 z-50 -translate-x-1/2"
-                initial={{
-                    opacity: 1,
-                    y: 0,
-                }}
-                transition={{
-                    duration: 0.2,
-                }}
-            >
-                <div className="max-w-[calc(100vw-1.5rem)] rounded-full border border-zinc-200/20 px-3 py-2 backdrop-blur-sm sm:px-6 sm:py-3 dark:border-zinc-700/20">
-                    <div className="flex flex-wrap items-center justify-center gap-3 text-sm sm:gap-8 sm:text-base">
-                        {links.map((link) => {
-                            const isActive = pathname === link.href;
-                            return (
-                                <Link
-                                    aria-current={isActive ? "page" : undefined}
-                                    className={`relative transition-colors ${
-                                        isActive ? "font-medium" : "opacity-70 hover:opacity-100"
-                                    }`}
-                                    href={link.href}
-                                    key={link.href}
-                                >
-                                    <span className="relative z-10">{link.label}</span>
-                                    {isActive && (
-                                        <span className="absolute inset-x-0 -bottom-1 mx-auto h-px w-full bg-linear-to-r from-transparent via-red-500 to-transparent" />
-                                    )}
-                                </Link>
-                            );
-                        })}
-                    </div>
-                </div>
-            </motion.nav>
-        </AnimatePresence>
+        <nav
+            className={`fixed top-5 left-1/2 z-50 w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 rounded-full border border-foreground/15 bg-background/90 px-4 py-2.5 shadow-sm backdrop-blur-md transition-[translate,opacity] duration-200 focus-within:translate-y-0 focus-within:opacity-100 sm:px-6 sm:py-3 ${
+                visible ? "translate-y-0 opacity-100" : "-translate-y-24 opacity-0"
+            }`}
+        >
+            <div className="flex flex-wrap items-center justify-center gap-3 text-sm sm:gap-8 sm:text-base min-[360px]:gap-5">
+                {links.map((link) => {
+                    const isActive = pathname === link.href;
+                    return (
+                        <Link
+                            aria-current={isActive ? "page" : undefined}
+                            className={`relative transition-colors ${
+                                isActive ? "font-medium" : "opacity-70 hover:opacity-100"
+                            }`}
+                            href={link.href}
+                            key={link.href}
+                        >
+                            <span className="relative z-10">{link.label}</span>
+                            {isActive && (
+                                <span className="absolute inset-x-0 -bottom-1 mx-auto h-px w-full bg-linear-to-r from-transparent via-red-500 to-transparent" />
+                            )}
+                        </Link>
+                    );
+                })}
+            </div>
+        </nav>
     );
 }

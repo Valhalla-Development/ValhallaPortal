@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
+import { siteOrigin } from "./site-origin";
 
 export interface Session {
     avatar: string | null;
@@ -39,7 +40,11 @@ function sign(payload: string): string {
 }
 
 function encode(session: Session): string {
-    const payload = Buffer.from(JSON.stringify(session), "utf8").toString("base64url");
+    // Enforce the same lifetime on the server and in the browser.
+    const expiresAt = Date.now() + MAX_AGE_SEC * 1000;
+    const payload = Buffer.from(JSON.stringify({ ...session, expiresAt }), "utf8").toString(
+        "base64url"
+    );
     return `${payload}.${sign(payload)}`;
 }
 
@@ -57,11 +62,13 @@ function decode(raw: string): Session | null {
         return null;
     }
     try {
-        const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as Session;
-        if (!(parsed.discordId && parsed.username)) {
+        const { avatar, discordId, expiresAt, username } = JSON.parse(
+            Buffer.from(payload, "base64url").toString("utf8")
+        ) as Session & { expiresAt?: number };
+        if (!(discordId && username && expiresAt && expiresAt > Date.now())) {
             return null;
         }
-        return parsed;
+        return { avatar, discordId, username };
     } catch {
         return null;
     }
@@ -70,7 +77,7 @@ function decode(raw: string): Session | null {
 export async function readSession(): Promise<Session | null> {
     const store = await cookies();
     const raw = store.get(SESSION_COOKIE)?.value;
-    if (!raw) {
+    if (!raw || (process.env.SESSION_SECRET?.length ?? 0) < 32) {
         return null;
     }
     return decode(raw);
@@ -107,7 +114,8 @@ export function authConfigured(): boolean {
     return Boolean(
         process.env.DISCORD_CLIENT_ID &&
             process.env.DISCORD_CLIENT_SECRET &&
-            process.env.DISCORD_REDIRECT_URI &&
+            siteOrigin() &&
+            process.env.MongoUri &&
             process.env.SESSION_SECRET &&
             process.env.SESSION_SECRET.length >= 32
     );

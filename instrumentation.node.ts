@@ -46,5 +46,7 @@ export function logRequestError(
         path: string;
     }
 ): void {
-    log.error(`${request.method} ${request.path}`, error);
+    // OAuth callback query strings include short-lived credentials.
+    const [pathname] = request.path.split("?", 1);
+    log.error(`${request.method} ${pathname}`, error);
 }

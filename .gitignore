@@ -6,7 +6,8 @@
 .DS_Store
 
 # Environment variables
-.env
+.env*
+!.env.example
 
 # TypeScript build info
 tsconfig.tsbuildinfo
@@ -21,9 +22,6 @@ tsconfig.tsbuildinfo
 # ========================
 # Dependency management
 # ========================
-
-# Bun: lock file and error log
-bun.lock
 
 # Dependencies
 node_modules

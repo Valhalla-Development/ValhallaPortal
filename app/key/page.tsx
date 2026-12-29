@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import DiscordMark from "../components/discord-mark";
-import { issueKey, readKey } from "../lib/api-keys";
+import { getOrCreateKey } from "../lib/api-keys";
+import { log } from "../lib/console";
 import { authConfigured, readSession } from "../lib/session";
 import KeyClient from "./key-client";
 
@@ -9,23 +10,20 @@ export const metadata: Metadata = {
     title: "API key",
 };
 
-const errors: Record<string, string> = {
-    config: "Key sign-in is not configured on this host.",
-    oauth: "Discord sign-in failed. Try again.",
-};
-
 export default async function KeyPage({
     searchParams,
 }: {
     searchParams: Promise<{ error?: string }>;
 }) {
     const { error } = await searchParams;
-    const session = authConfigured() ? await readSession() : null;
-    let issued =
-        session && process.env.MongoUri ? await readKey(session.discordId).catch(() => null) : null;
-    if (session && process.env.MongoUri && !issued) {
-        issued = await issueKey(session.discordId).catch(() => null);
-    }
+    const configured = authConfigured();
+    const session = configured ? await readSession() : null;
+    const issued = session
+        ? await getOrCreateKey(session.discordId).catch((cause: unknown) => {
+              log.error("API key load failed", cause);
+              return null;
+          })
+        : null;
 
     return (
         <div className="relative min-h-screen text-foreground">
@@ -49,7 +47,8 @@ export default async function KeyPage({
                         >
                             api.valhalladev.org
                         </a>{" "}
-                        needs a Bearer token. Sign in with Discord OAuth, or email us at{" "}
+                        needs a Bearer token.{" "}
+                        {configured ? "Sign in with Discord or email" : "Request a key by email at"}{" "}
                         <a
                             className="underline underline-offset-4"
                             href="mailto:ragnarlothbrokjr@proton.me?subject=API%20key"
@@ -58,10 +57,15 @@ export default async function KeyPage({
                         </a>
                         .
                     </p>
-                    {error && errors[error] ? (
-                        <p className="text-rose-400">{errors[error]}</p>
+                    {!configured && (
+                        <p role="status">Discord sign-in is unavailable on this host.</p>
+                    )}
+                    {configured && !session && error === "oauth" ? (
+                        <p className="text-rose-700 dark:text-rose-300" role="alert">
+                            Discord sign-in failed. Try again.
+                        </p>
                     ) : null}
-                    {session ? null : (
+                    {configured && !session ? (
                         <a
                             className="inline-flex cursor-pointer items-center gap-2.5 rounded-lg bg-[#5865F2] px-5 py-2.5 font-semibold text-sm text-white shadow-[0_8px_20px_rgba(88,101,242,0.28)] transition duration-150 hover:-translate-y-0.5 hover:bg-[#4752C4] hover:shadow-[0_12px_28px_rgba(88,101,242,0.4)]"
                             href="/api/auth/discord"
@@ -69,12 +73,17 @@ export default async function KeyPage({
                             <DiscordMark className="h-5 w-5" />
                             Sign in with Discord
                         </a>
-                    )}
+                    ) : null}
                     {session && !issued ? (
-                        <p className="text-foreground/80 leading-relaxed">
-                            Signed in as {session.username}, but we could not load a key. Try again
-                            in a moment.
-                        </p>
+                        <form action="/api/auth/logout" method="post">
+                            <p className="text-foreground/80 leading-relaxed" role="alert">
+                                Signed in as {session.username}, but we could not load your key. Try
+                                again in a moment.
+                            </p>
+                            <button className="mt-3 cursor-pointer underline" type="submit">
+                                Log out
+                            </button>
+                        </form>
                     ) : null}
                 </header>
 

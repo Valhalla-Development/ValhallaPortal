@@ -64,20 +64,20 @@ const peopleJsonLd = {
 
 export default function Team() {
     return (
-        <div className="relative min-h-screen bg-background text-foreground">
+        <div className="relative min-h-screen text-foreground">
             <Script id="team-jsonld" type="application/ld+json">
                 {JSON.stringify(peopleJsonLd)}
             </Script>
             <div className="mx-auto flex max-w-6xl flex-col gap-12 px-6 pt-20 lg:pt-24">
                 <section>
-                    <p className="text-foreground/70 text-sm uppercase tracking-[0.35em]">
+                    <p className="text-foreground/70 text-sm uppercase tracking-[0.22em] sm:tracking-[0.35em]">
                         Valhalla Development
                     </p>
                     <h1 className="mt-4 text-balance font-semibold text-4xl tracking-tight sm:text-5xl">
-                        Meet the crew keeping human warmth in shipping software.
+                        Meet the team
                     </h1>
                     <p className="mt-6 max-w-2xl text-foreground/80 text-lg leading-relaxed">
-                        Four people. Roles and a line of what each one actually does.
+                        The people who design, build and run Valhalla’s projects.
                     </p>
                 </section>
 
@@ -92,16 +92,16 @@ export default function Team() {
                                 <div className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                                     <div className="h-full w-full bg-linear-to-br from-rose-500/10 via-transparent to-sky-500/10" />
                                 </div>
-                                <div className="relative flex items-start gap-4">
+                                <div className="relative flex flex-wrap items-start gap-4 sm:flex-nowrap">
                                     <Image
                                         alt={`${member.name} avatar`}
-                                        className="h-20 w-20 rounded-[28px] border border-white/10 object-cover shadow-[0_20px_60px_rgba(0,0,0,0.2)]"
+                                        className="size-16 shrink-0 rounded-2xl border border-white/10 object-cover shadow-[0_20px_60px_rgba(0,0,0,0.2)] sm:size-20 sm:rounded-[28px]"
                                         height={80}
                                         src={member.avatar}
                                         width={80}
                                     />
-                                    <div>
-                                        <p className="text-foreground/70 text-xs uppercase tracking-[0.35em]">
+                                    <div className="wrap-anywhere min-w-0 flex-1 basis-40">
+                                        <p className="text-foreground/70 text-xs uppercase tracking-[0.18em]">
                                             {member.role}
                                         </p>
                                         <h3 className="mt-2 font-semibold text-2xl">
@@ -117,7 +117,7 @@ export default function Team() {
                                 </p>
                                 <div className="relative mt-6 border-foreground/10 border-t pt-4 text-sm">
                                     <a
-                                        className="text-foreground hover:text-rose-400"
+                                        className="text-foreground hover:underline"
                                         href={`mailto:${member.email}`}
                                     >
                                         {member.email}

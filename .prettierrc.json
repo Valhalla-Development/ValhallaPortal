@@ -1,0 +1,12 @@
+{
+  "overrides": [
+    {
+      "files": "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+      "options": {
+        "tabWidth": 4,
+        "printWidth": 100,
+        "trailingComma": "es5"
+      }
+    }
+  ]
+}

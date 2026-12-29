@@ -26,7 +26,7 @@ This repo is [valhalladev.org](https://valhalladev.org): the studio homepage, po
   <tr>
     <td width="50%">
       <h3>🏠 Studio home</h3>
-      <p>Who we are, what we ship, and a couple of active projects up front.</p>
+      <p>Meet the team and explore ReelSignal, MCU Chronoverse and Ragnarok.</p>
     </td>
     <td width="50%">
       <h3>🧰 Portfolio</h3>
@@ -48,6 +48,7 @@ This repo is [valhalladev.org](https://valhalladev.org): the studio homepage, po
 ## 🚀 Requirements
 
 - [Bun](https://bun.sh/)
+- [Node.js](https://nodejs.org/) 22.12 or later for Next.js and the development tools
 
 ## 🛠️ Setup Guide
 
@@ -71,7 +72,7 @@ This repo is [valhalladev.org](https://valhalladev.org): the studio homepage, po
 3. Install dependencies:
 
    ```bash
-   bun install
+   bun install --frozen-lockfile
    ```
 
 4. Run it:
@@ -80,6 +81,7 @@ This repo is [valhalladev.org](https://valhalladev.org): the studio homepage, po
    bun run dev    # watch
    bun run build && bun start  # production
    bun run lint
+   bun --no-env-file test  # isolated account and key tests
    ```
 
    Local site: `http://localhost:3000`
@@ -117,7 +119,6 @@ This project is licensed under the GPL-3.0-or-later License - see the LICENCE fi
 - [Bun](https://bun.sh/) for the runtime
 - [Tailwind CSS](https://tailwindcss.com/) for the layout
 - [Three.js](https://threejs.org/) and [Vanta](https://www.vantajs.com/) for the background
-- [Motion](https://motion.dev/) for the nav
 
 ## 📬 Support & Community
 

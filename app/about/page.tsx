@@ -50,13 +50,31 @@ const milestones = [
     },
 ];
 
+/** Anchor the gradient below the last line so it clears wrapped labels. */
+function SectionLabel({ children }: { children: string }) {
+    return (
+        <p className="relative text-foreground/70 text-xs uppercase tracking-[0.35em]">
+            {children}
+            <span
+                aria-hidden
+                className="pointer-events-none absolute top-full -left-2 mt-1 flex h-0.75 w-40 max-w-full items-center sm:w-48"
+            >
+                <span className="absolute -left-3 h-6 w-28 bg-linear-to-r from-rose-500/55 via-sky-400/35 to-transparent opacity-80 blur-2xl" />
+                <span className="h-full w-10 bg-linear-to-r from-transparent to-rose-500/55" />
+                <span className="h-full flex-1 bg-linear-to-r from-rose-500/55 via-sky-400/45 to-amber-300/45 shadow-[0_0_18px_rgba(244,63,94,0.55)]" />
+                <span className="h-full w-8 bg-linear-to-r from-amber-300/45 to-transparent" />
+            </span>
+        </p>
+    );
+}
+
 export default function About() {
     return (
-        <div className="relative min-h-screen bg-background text-foreground">
+        <div className="relative min-h-screen text-foreground">
             <div className="mx-auto flex max-w-6xl flex-col gap-16 px-6 pt-20 lg:pt-24">
-                <section className="grid gap-12 lg:grid-cols-[1.5fr,1fr]">
+                <section className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
                     <div>
-                        <p className="text-foreground/70 text-sm uppercase tracking-[0.35em]">
+                        <p className="text-foreground/70 text-sm uppercase tracking-[0.22em] sm:tracking-[0.35em]">
                             Valhalla Development
                         </p>
                         <h1 className="mt-4 text-balance font-semibold text-4xl tracking-tight sm:text-5xl">
@@ -72,26 +90,10 @@ export default function About() {
                     </div>
 
                     <div className="space-y-6">
-                        <div className="rounded-4xl border border-foreground/10 bg-linear-to-br from-foreground/5 via-background/60 to-background/90 p-8 shadow-[0_35px_120px_rgba(0,0,0,0.14)] backdrop-blur-lg">
+                        <div className="rounded-4xl border border-foreground/10 bg-linear-to-br from-foreground/5 via-background/60 to-background/90 p-5 shadow-[0_35px_120px_rgba(0,0,0,0.14)] backdrop-blur-lg sm:p-8">
                             <div className="relative flex flex-col gap-6">
-                                <div
-                                    className="absolute top-5 -left-2 flex min-w-40 items-center sm:min-w-48"
-                                    style={{ maxWidth: "16rem", width: "33%" }}
-                                >
-                                    <div
-                                        className="pointer-events-none absolute -left-3 bg-linear-to-r from-rose-500/55 via-sky-400/35 to-transparent opacity-80 blur-2xl"
-                                        style={{ height: "1.5rem", width: "7rem" }}
-                                    />
-                                    <div className="relative flex w-full items-center">
-                                        <div className="h-0.75 w-10 bg-linear-to-r from-transparent to-rose-500/55" />
-                                        <div className="h-0.75 flex-1 bg-linear-to-r from-rose-500/55 via-sky-400/45 to-amber-300/45 shadow-[0_0_18px_rgba(244,63,94,0.55)]" />
-                                        <div className="h-0.75 w-8 bg-linear-to-r from-amber-300/45 to-transparent" />
-                                    </div>
-                                </div>
                                 <div>
-                                    <p className="text-foreground/70 text-xs uppercase tracking-[0.4em]">
-                                        Word from the founder
-                                    </p>
+                                    <SectionLabel>Word from the founder</SectionLabel>
                                     <p className="mt-8 text-balance font-semibold text-2xl leading-snug">
                                         Tools that empower individuals and communities to feel at
                                         home online.
@@ -105,7 +107,7 @@ export default function About() {
                                     <div className="mt-6 flex items-center gap-4">
                                         <Image
                                             alt="Ragnar's GitHub profile"
-                                            className="h-16 w-16 rounded-3xl border border-white/10 object-cover shadow-[0_20px_50px_rgba(0,0,0,0.25)]"
+                                            className="size-12 shrink-0 rounded-2xl border border-white/10 object-cover shadow-[0_20px_50px_rgba(0,0,0,0.25)] sm:size-16"
                                             height={64}
                                             src="https://avatars.githubusercontent.com/u/30740511?v=4"
                                             width={64}
@@ -124,11 +126,11 @@ export default function About() {
                 </section>
 
                 <section>
-                    <div className="relative overflow-hidden rounded-[40px] border border-foreground/10 bg-background/80 p-10 shadow-[0_25px_90px_rgba(0,0,0,0.12)]">
+                    <div className="relative overflow-hidden rounded-[40px] border border-foreground/10 bg-background/80 p-5 shadow-[0_25px_90px_rgba(0,0,0,0.12)] sm:p-10">
                         <div className="pointer-events-none absolute inset-x-6 top-0 h-48 rounded-full bg-linear-to-r from-rose-500/15 via-transparent to-sky-500/15 blur-3xl" />
-                        <div className="relative grid gap-12 lg:grid-cols-[1.2fr,1fr]">
+                        <div className="relative grid gap-12 lg:grid-cols-[1.2fr_1fr]">
                             <div className="flex flex-col gap-10">
-                                <div className="rounded-3xl border border-white/10 bg-white/5 p-6 shadow-[0_15px_50px_rgba(0,0,0,0.08)] backdrop-blur">
+                                <div className="rounded-3xl border border-foreground/10 bg-white/5 p-4 shadow-[0_15px_50px_rgba(0,0,0,0.08)] backdrop-blur sm:p-6">
                                     <div className="flex flex-wrap items-center gap-3">
                                         <p className="text-foreground/70 text-xs uppercase tracking-[0.35em]">
                                             What drives us
@@ -140,11 +142,11 @@ export default function About() {
                                     <div className="mt-6 flex flex-wrap gap-3">
                                         {drivers.map((driver) => (
                                             <div
-                                                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-background/85 px-4 py-3 text-left text-foreground/80 text-sm shadow-[0_10px_30px_rgba(0,0,0,0.06)]"
+                                                className="flex items-center gap-3 rounded-2xl border border-foreground/10 bg-background/85 px-4 py-3 text-left text-foreground/80 text-sm shadow-[0_10px_30px_rgba(0,0,0,0.06)]"
                                                 key={driver.text}
                                             >
                                                 <span
-                                                    className={`h-2.5 w-2.5 rounded-full ${driver.color}`}
+                                                    className={`size-2.5 shrink-0 rounded-full ${driver.color}`}
                                                 />
                                                 <span>{driver.text}</span>
                                             </div>
@@ -153,24 +155,8 @@ export default function About() {
                                 </div>
 
                                 <div className="relative flex flex-col gap-10">
-                                    <div
-                                        className="absolute top-5 -left-2 flex min-w-40 items-center sm:min-w-48"
-                                        style={{ maxWidth: "16rem", width: "33%" }}
-                                    >
-                                        <div
-                                            className="pointer-events-none absolute -left-3 bg-linear-to-r from-rose-500/55 via-sky-400/35 to-transparent opacity-80 blur-2xl"
-                                            style={{ height: "1.5rem", width: "7rem" }}
-                                        />
-                                        <div className="relative flex w-full items-center">
-                                            <div className="h-0.75 w-10 bg-linear-to-r from-transparent to-rose-500/55" />
-                                            <div className="h-0.75 flex-1 bg-linear-to-r from-rose-500/55 via-sky-400/45 to-amber-300/45 shadow-[0_0_18px_rgba(244,63,94,0.55)]" />
-                                            <div className="h-0.75 w-8 bg-linear-to-r from-amber-300/45 to-transparent" />
-                                        </div>
-                                    </div>
                                     <div>
-                                        <p className="text-foreground/70 text-xs uppercase tracking-[0.35em]">
-                                            Our story
-                                        </p>
+                                        <SectionLabel>Our story</SectionLabel>
                                         <h2 className="mt-8 font-semibold text-3xl tracking-tight">
                                             Still evolving, always curious
                                         </h2>
@@ -191,24 +177,8 @@ export default function About() {
                             </div>
 
                             <div className="relative flex flex-col gap-10">
-                                <div
-                                    className="absolute top-5 -left-2 flex min-w-40 items-center sm:min-w-48"
-                                    style={{ maxWidth: "16rem", width: "33%" }}
-                                >
-                                    <div
-                                        className="pointer-events-none absolute -left-3 bg-linear-to-r from-rose-500/55 via-sky-400/35 to-transparent opacity-80 blur-2xl"
-                                        style={{ height: "1.5rem", width: "7rem" }}
-                                    />
-                                    <div className="relative flex w-full items-center">
-                                        <div className="h-0.75 w-10 bg-linear-to-r from-transparent to-rose-500/55" />
-                                        <div className="h-0.75 flex-1 bg-linear-to-r from-rose-500/55 via-sky-400/45 to-amber-300/45 shadow-[0_0_18px_rgba(244,63,94,0.55)]" />
-                                        <div className="h-0.75 w-8 bg-linear-to-r from-amber-300/45 to-transparent" />
-                                    </div>
-                                </div>
                                 <div>
-                                    <p className="text-foreground/70 text-xs uppercase tracking-[0.35em]">
-                                        Milestones
-                                    </p>
+                                    <SectionLabel>Milestones</SectionLabel>
                                     <ol className="mt-8 space-y-6">
                                         {milestones.map((milestone, index) => (
                                             <li className="flex gap-4" key={milestone.title}>
