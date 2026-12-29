@@ -47,7 +47,8 @@ export default async function KeyPage({
                         >
                             api.valhalladev.org
                         </a>{" "}
-                        needs a Bearer token. Sign in with Discord OAuth, or email us at{" "}
+                        needs a Bearer token.{" "}
+                        {configured ? "Sign in with Discord or email" : "Request a key by email at"}{" "}
                         <a
                             className="underline underline-offset-4"
                             href="mailto:ragnarlothbrokjr@proton.me?subject=API%20key"
@@ -56,13 +57,10 @@ export default async function KeyPage({
                         </a>
                         .
                     </p>
-                    {!configured || error === "config" ? (
-                        <p role="status">
-                            Discord sign-in is unavailable on this host. Please request a key by
-                            email.
-                        </p>
-                    ) : null}
-                    {configured && error === "oauth" ? (
+                    {!configured && (
+                        <p role="status">Discord sign-in is unavailable on this host.</p>
+                    )}
+                    {configured && !session && error === "oauth" ? (
                         <p className="text-rose-700 dark:text-rose-300" role="alert">
                             Discord sign-in failed. Try again.
                         </p>
